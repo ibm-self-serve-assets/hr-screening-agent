@@ -1,0 +1,112 @@
+{
+  "job_id": "JD-002",
+  "job_title": "Senior Product Manager – AI Products",
+  "department": "Product Management",
+  "company": {
+    "name": "TechCorp AI Solutions",
+    "location": "New York, NY (Remote / Hybrid)",
+    "employment_type": "Full-time",
+    "experience_required": "5-8 years"
+  },
+  "about_company": "TechCorp AI Solutions is a leading enterprise AI company building next-generation intelligent systems for Fortune 500 clients. We work at the intersection of cutting-edge research and real-world product deployment, solving complex problems with LLMs, computer vision, and MLOps.",
+  "about_role": "We are looking for a Senior Product Manager to lead our AI product portfolio. You will define the product vision, strategy, and roadmap for our AI-powered enterprise solutions. You will work closely with engineering, design, data science, and business teams to deliver products that delight customers and drive business growth.",
+  "key_responsibilities": [
+    "Define and own the product vision, strategy, and roadmap for AI product lines",
+    "Conduct deep customer research to identify pain points and opportunities",
+    "Translate complex AI/ML capabilities into compelling product features",
+    "Write detailed product requirements documents (PRDs) and user stories",
+    "Lead cross-functional teams of engineers, designers, and data scientists",
+    "Define and track key product metrics (DAU, retention, NPS, revenue impact)",
+    "Manage product backlog and prioritize features using data-driven frameworks",
+    "Drive go-to-market strategy and product launches",
+    "Collaborate with sales and marketing on positioning and messaging",
+    "Conduct competitive analysis and market research",
+    "Present product strategy and results to executive leadership"
+  ],
+  "required_qualifications": {
+    "education": "B.S. in Computer Science, Engineering, Business, or related field",
+    "experience_years": "5+",
+    "must_have_skills": [
+      "5+ years of product management experience, with 2+ years on AI/ML products",
+      "Strong understanding of AI/ML concepts and ability to work with technical teams",
+      "Experience with agile/scrum methodologies and sprint planning",
+      "Proficiency in product analytics tools (Mixpanel, Amplitude, or similar)",
+      "Strong SQL skills for data analysis and product insights",
+      "Experience with user research, A/B testing, and experimentation",
+      "Excellent written and verbal communication skills",
+      "Track record of shipping successful products with measurable business impact",
+      "Experience with JIRA, Confluence, and product management tools"
+    ]
+  },
+  "preferred_qualifications": [
+    "MBA from a top business school",
+    "Technical background (engineering or data science)",
+    "Experience with enterprise B2B SaaS products",
+    "Knowledge of LLMs, generative AI, and AI agent frameworks",
+    "Experience with platform products and developer tools",
+    "International product experience",
+    "Experience with product-led growth (PLG) strategies",
+    "Familiarity with AI ethics and responsible AI principles",
+    "Experience at a high-growth startup or leading tech company"
+  ],
+  "technical_skills": {
+    "product_tools": ["JIRA", "Confluence", "Figma", "Notion", "Productboard", "Aha!"],
+    "analytics": ["Mixpanel", "Amplitude", "Google Analytics", "Tableau", "Looker"],
+    "data": ["SQL", "Python (basic)", "Excel/Google Sheets"],
+    "ai_knowledge": ["LLMs", "Generative AI", "ML fundamentals", "AI agents", "RAG systems"],
+    "methodologies": ["Agile", "Scrum", "Kanban", "OKRs", "Jobs-to-be-Done", "Design Thinking"],
+    "communication": ["Executive presentations", "PRD writing", "Stakeholder management"]
+  },
+  "scoring_criteria": {
+    "product_experience": {
+      "weight": 35,
+      "description": "Years of PM experience, AI/ML product experience, product launches"
+    },
+    "technical_depth": {
+      "weight": 25,
+      "description": "Understanding of AI/ML, ability to work with engineering teams, SQL/data skills"
+    },
+    "business_impact": {
+      "weight": 25,
+      "description": "Revenue impact, user growth, measurable outcomes from past products"
+    },
+    "leadership_communication": {
+      "weight": 15,
+      "description": "Team leadership, executive communication, cross-functional collaboration"
+    }
+  },
+  "compensation": {
+    "salary_range": {
+      "min": 150000,
+      "max": 200000,
+      "currency": "USD",
+      "note": "Based on experience and location"
+    },
+    "benefits": [
+      "Comprehensive health, dental, and vision insurance",
+      "401(k) with 6% company match",
+      "Flexible remote/hybrid work arrangements",
+      "Annual learning & development budget ($5,000)",
+      "Conference attendance (ProductCon, Mind the Product, etc.)",
+      "Equity/stock options",
+      "Generous PTO (25 days) plus holidays",
+      "Home office setup allowance ($2,000)",
+      "Parental leave (16 weeks)"
+    ]
+  },
+  "interview_process": [
+    {"stage": 1, "name": "Recruiter Screen", "duration": "30 min", "format": "Phone/Video"},
+    {"stage": 2, "name": "Hiring Manager Interview", "duration": "60 min", "format": "Product experience deep dive"},
+    {"stage": 3, "name": "Product Case Study", "duration": "48 hours", "format": "Take-home product design challenge"},
+    {"stage": 4, "name": "Virtual Onsite", "duration": "4 hours", "format": "4 rounds: product sense, metrics, leadership, culture"},
+    {"stage": 5, "name": "Executive Interview", "duration": "30 min", "format": "VP/C-suite conversation"},
+    {"stage": 6, "name": "Final Decision", "duration": "1 week", "format": "Reference checks + offer"}
+  ],
+  "equal_opportunity_statement": "TechCorp AI Solutions is an equal opportunity employer. We celebrate diversity and are committed to creating an inclusive environment for all employees. We do not discriminate based on race, color, religion, sex, sexual orientation, gender identity, national origin, disability, veteran status, or any other protected characteristic.",
+  "application_deadline": "Open until filled",
+  "contact": {
+    "name": "Sarah Johnson",
+    "title": "Senior Technical Recruiter",
+    "email": "sarah.johnson@techcorp.ai"
+  }
+}

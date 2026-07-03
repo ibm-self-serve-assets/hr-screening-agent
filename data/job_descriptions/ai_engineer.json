@@ -1,0 +1,115 @@
+{
+  "job_id": "JD-001",
+  "job_title": "Senior AI Engineer",
+  "department": "Artificial Intelligence & Machine Learning",
+  "company": {
+    "name": "TechCorp AI Solutions",
+    "location": "San Francisco, CA (Remote / Hybrid)",
+    "employment_type": "Full-time",
+    "experience_required": "5-8 years"
+  },
+  "about_company": "TechCorp AI Solutions is a leading enterprise AI company building next-generation intelligent systems for Fortune 500 clients. We work at the intersection of cutting-edge research and real-world product deployment, solving complex problems with LLMs, computer vision, and MLOps.",
+  "about_role": "We are seeking a Senior AI Engineer to join our core AI team. You will design, build, and deploy production-grade AI systems including LLM-powered applications, ML pipelines, and AI infrastructure. You will work closely with research scientists, product managers, and platform engineers to bring AI capabilities to millions of users.",
+  "key_responsibilities": [
+    "Design and implement end-to-end ML/AI pipelines from data ingestion to model deployment",
+    "Build and fine-tune large language models (LLMs) for enterprise use cases",
+    "Develop RAG (Retrieval-Augmented Generation) systems and AI agents",
+    "Architect scalable model serving infrastructure using Kubernetes and cloud platforms",
+    "Implement MLOps best practices: CI/CD for ML, model monitoring, and drift detection",
+    "Collaborate with research scientists to translate research into production systems",
+    "Mentor junior engineers and conduct technical code reviews",
+    "Contribute to AI safety, fairness, and responsible AI practices",
+    "Optimize model performance for latency, throughput, and cost efficiency"
+  ],
+  "required_qualifications": {
+    "education": "B.S. or M.S. in Computer Science, Machine Learning, or related field",
+    "experience_years": "5+",
+    "must_have_skills": [
+      "Strong proficiency in Python (5+ years)",
+      "Deep expertise in PyTorch or TensorFlow",
+      "Experience with LLMs: fine-tuning, prompt engineering, RAG systems",
+      "Hands-on experience with LangChain, LlamaIndex, or similar frameworks",
+      "Cloud platform experience: AWS, GCP, or Azure",
+      "Container orchestration: Docker and Kubernetes",
+      "MLOps tools: MLflow, Weights & Biases, or similar",
+      "Strong understanding of ML fundamentals: supervised/unsupervised learning, deep learning",
+      "Experience with model deployment and serving (FastAPI, TorchServe, Triton)"
+    ]
+  },
+  "preferred_qualifications": [
+    "Ph.D. in Machine Learning, AI, or related field",
+    "Experience with distributed training (Horovod, DeepSpeed, FSDP)",
+    "Knowledge of model quantization and optimization (ONNX, TensorRT)",
+    "Contributions to open-source ML projects",
+    "Published research papers in top ML venues (NeurIPS, ICML, ICLR)",
+    "Experience with AI safety, alignment, or responsible AI",
+    "Knowledge of vector databases (Pinecone, Weaviate, Chroma)",
+    "Experience with multi-agent AI systems",
+    "Familiarity with IBM WatsonX or enterprise AI platforms"
+  ],
+  "technical_skills": {
+    "programming_languages": ["Python", "Scala", "Go", "C++"],
+    "ml_frameworks": ["PyTorch", "TensorFlow", "JAX", "Keras", "Scikit-learn"],
+    "llm_tools": ["LangChain", "LlamaIndex", "Hugging Face Transformers", "OpenAI API", "Anthropic API"],
+    "mlops": ["MLflow", "Weights & Biases", "Kubeflow", "Airflow", "DVC"],
+    "cloud": {
+      "aws": ["SageMaker", "Bedrock", "Lambda", "S3", "EC2"],
+      "gcp": ["Vertex AI", "BigQuery", "Cloud Run"],
+      "azure": ["Azure ML", "Azure OpenAI"]
+    },
+    "infrastructure": ["Docker", "Kubernetes", "Terraform", "Helm"],
+    "databases": ["PostgreSQL", "MongoDB", "Redis", "Pinecone", "Weaviate"],
+    "monitoring": ["Prometheus", "Grafana", "Datadog"]
+  },
+  "scoring_criteria": {
+    "technical_skills": {
+      "weight": 40,
+      "description": "Python proficiency, ML frameworks, LLM experience, MLOps"
+    },
+    "experience": {
+      "weight": 30,
+      "description": "Years of relevant AI/ML experience, production deployments, scale"
+    },
+    "education": {
+      "weight": 15,
+      "description": "Relevant degree in CS, ML, or related field"
+    },
+    "soft_skills": {
+      "weight": 15,
+      "description": "Communication, mentoring, collaboration, problem-solving"
+    }
+  },
+  "compensation": {
+    "salary_range": {
+      "min": 160000,
+      "max": 220000,
+      "currency": "USD",
+      "note": "Based on experience and location"
+    },
+    "benefits": [
+      "Comprehensive health, dental, and vision insurance",
+      "401(k) with 6% company match",
+      "Flexible remote/hybrid work arrangements",
+      "Annual learning & development budget ($5,000)",
+      "Conference attendance (NeurIPS, ICML, etc.)",
+      "Equity/stock options",
+      "Generous PTO (25 days) plus holidays",
+      "Home office setup allowance ($2,000)",
+      "Parental leave (16 weeks)"
+    ]
+  },
+  "interview_process": [
+    {"stage": 1, "name": "Recruiter Screen", "duration": "30 min", "format": "Phone/Video"},
+    {"stage": 2, "name": "Technical Phone Screen", "duration": "60 min", "format": "Coding + ML concepts"},
+    {"stage": 3, "name": "Take-Home Assignment", "duration": "4-6 hours", "format": "ML system design"},
+    {"stage": 4, "name": "Virtual Onsite", "duration": "4 hours", "format": "4 rounds: ML depth, system design, coding, culture"},
+    {"stage": 5, "name": "Final Decision", "duration": "1 week", "format": "Reference checks + offer"}
+  ],
+  "equal_opportunity_statement": "TechCorp AI Solutions is an equal opportunity employer. We celebrate diversity and are committed to creating an inclusive environment for all employees. We do not discriminate based on race, color, religion, sex, sexual orientation, gender identity, national origin, disability, veteran status, or any other protected characteristic.",
+  "application_deadline": "Open until filled",
+  "contact": {
+    "name": "Sarah Johnson",
+    "title": "Senior Technical Recruiter",
+    "email": "sarah.johnson@techcorp.ai"
+  }
+}

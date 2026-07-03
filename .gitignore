@@ -1,0 +1,330 @@
+# ============================================================
+# HR Screening Agent - Git Ignore Rules
+# ============================================================
+
+# ============================================================
+# ENVIRONMENT & SECRETS (CRITICAL - NEVER COMMIT!)
+# ============================================================
+.env
+.env.local
+.env.*.local
+*.env
+.envrc
+
+# API Keys and credentials
+*_credentials.json
+*_apikey.json
+secrets/
+credentials/
+
+# ============================================================
+# PYTHON
+# ============================================================
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+cover/
+
+# Virtual environments
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+.venv/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+*.ipynb
+
+# pyenv
+.python-version
+
+# pipenv
+Pipfile.lock
+
+# poetry
+poetry.lock
+
+# ============================================================
+# OUTPUT & GENERATED FILES
+# ============================================================
+# Application outputs
+output/
+outputs/
+results/
+logs/
+*.log
+
+# Generated resumes and documents
+data/resumes/*.pdf
+data/resumes/*.docx
+!data/resumes/.gitkeep
+
+# Email drafts and sent emails
+output/emails/
+output/sent_emails/
+*.eml
+
+# Workflow states
+output/workflow_state*.json
+output/shortlist*.json
+output/email_drafts*.json
+output/bias_report*.json
+output/scored_candidates*.json
+output/parsed_resumes*.json
+output/sent_emails*.json
+
+# ============================================================
+# AI/ML SPECIFIC
+# ============================================================
+# Model files
+*.h5
+*.pkl
+*.pickle
+*.joblib
+*.pt
+*.pth
+*.onnx
+*.pb
+
+# Datasets (if large)
+data/datasets/
+data/training/
+*.csv
+*.parquet
+
+# Embeddings and vectors
+embeddings/
+vectors/
+*.npy
+*.npz
+
+# ============================================================
+# FLASK / WEB
+# ============================================================
+instance/
+.webassets-cache
+.flask_session/
+
+# Flask uploads
+uploads/
+static/uploads/
+
+# ============================================================
+# DATABASE
+# ============================================================
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+
+# ============================================================
+# IDE & EDITORS
+# ============================================================
+# VSCode
+.vscode/
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+
+# PyCharm
+.idea/
+*.iml
+*.iws
+.idea_modules/
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Vim
+*.swp
+*.swo
+*~
+.vim/
+
+# Emacs
+*~
+\#*\#
+.\#*
+
+# ============================================================
+# OPERATING SYSTEM
+# ============================================================
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.stackdump
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# Linux
+.directory
+.Trash-*
+.nfs*
+
+# ============================================================
+# DOCUMENTATION
+# ============================================================
+# Sphinx documentation
+docs/_build/
+docs/_static/
+docs/_templates/
+
+# MkDocs
+site/
+
+# ============================================================
+# TEMPORARY FILES
+# ============================================================
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*~
+.cache/
+tmp/
+temp/
+
+# ============================================================
+# PACKAGE MANAGERS
+# ============================================================
+# npm (if using any JS tools)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+yarn.lock
+
+# ============================================================
+# TESTING
+# ============================================================
+.tox/
+.coverage
+.coverage.*
+htmlcov/
+.pytest_cache/
+test-results/
+test-reports/
+
+# ============================================================
+# CI/CD
+# ============================================================
+.github/workflows/*.log
+.gitlab-ci.yml.local
+
+# ============================================================
+# DOCKER
+# ============================================================
+docker-compose.override.yml
+.dockerignore
+
+# ============================================================
+# SECURITY SCANNING
+# ============================================================
+.snyk
+.bandit
+security-report.json
+
+# ============================================================
+# MISC
+# ============================================================
+# Backup files
+*.backup
+*.old
+
+# Compressed files
+*.zip
+*.tar.gz
+*.rar
+*.7z
+
+# Large files (use Git LFS if needed)
+*.bin
+*.dat
+
+# ============================================================
+# PROJECT SPECIFIC
+# ============================================================
+# Keep example files but ignore actual data
+!data/job_descriptions/*.json
+!data/resumes/.gitkeep
+
+# Keep templates
+!templates/
+
+# Keep policies
+!policies/
+
+# Keep sample images
+!images/
+
+# Ignore user-specific configurations
+config.local.json
+settings.local.json
+
+# Ignore performance profiling
+*.prof
+*.lprof

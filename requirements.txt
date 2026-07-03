@@ -1,0 +1,41 @@
+# ============================================================
+# HR Screening Agent - Dependencies
+# CUGA Framework with IBM WatsonX AI
+# ============================================================
+
+# Core CUGA Framework (installed from parent directory)
+# Run: pip install -e ../cuga-agent
+
+# Document Parsing
+docling>=2.0.0
+
+# PDF Generation (for sample resumes)
+reportlab>=4.0.0
+
+# Web Dashboard (Human-in-the-Loop UI)
+flask>=3.0.0
+flask-cors>=4.0.0
+
+# Environment & Configuration
+python-dotenv>=1.0.0
+
+# Async support
+asyncio-throttle>=1.0.2
+
+# Data handling
+pydantic>=2.0.0
+
+# Logging
+loguru>=0.7.2
+
+# HTTP requests
+requests>=2.31.0
+
+# JSON handling (stdlib, no install needed)
+# json - built-in
+
+# Date/time (stdlib, no install needed)
+# datetime - built-in
+
+# Path handling (stdlib, no install needed)
+# pathlib - built-in

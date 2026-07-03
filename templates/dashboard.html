@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HR Screening Agent - CUGA HITL Dashboard</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0f0f1a;color:#e0e0f0;min-height:100vh}
+.header{background:linear-gradient(135deg,#1a1a2e,#16213e);padding:18px 30px;border-bottom:2px solid #4a4aff;display:flex;align-items:center;justify-content:space-between}
+.header h1{font-size:1.4rem;color:#fff}.header h1 span{color:#4a4aff}
+.powered{font-size:0.72rem;color:#888;margin-top:2px}
+.container{max-width:1400px;margin:0 auto;padding:20px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.card{background:#1a1a2e;border:1px solid #2a2a4e;border-radius:12px;padding:18px;margin-bottom:18px}
+.card-hdr{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.card-hdr h2{font-size:0.95rem;font-weight:600;color:#c0c0e0}
+.pipeline{display:flex;align-items:center;padding:8px 0;overflow-x:auto}
+.step{display:flex;flex-direction:column;align-items:center;min-width:110px}
+.step-c{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1rem;font-weight:700;border:2px solid #2a2a4e;background:#0f0f1a;color:#666;transition:all .3s}
+.step-c.active{border-color:#4a4aff;background:#1a1a3e;color:#4a4aff;box-shadow:0 0 14px rgba(74,74,255,.4)}
+.step-c.done{border-color:#22c55e;background:#0f2a1a;color:#22c55e}
+.step-c.err{border-color:#ef4444;background:#2a0f0f;color:#ef4444}
+.step-lbl{font-size:0.68rem;color:#888;margin-top:5px;text-align:center}
+.conn{flex:1;height:2px;background:#2a2a4e;min-width:16px}
+.conn.done{background:#22c55e}
+.sbadge{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:20px;font-size:0.73rem;font-weight:600}
+.s-idle{background:#1a1a2e;color:#888;border:1px solid #2a2a4e}
+.s-run{background:#1a1a3e;color:#4a4aff;border:1px solid #4a4aff}
+.s-wait{background:#2a1a0f;color:#f59e0b;border:1px solid #f59e0b}
+.s-done{background:#0f2a1a;color:#22c55e;border:1px solid #22c55e}
+.s-err{background:#2a0f0f;color:#ef4444;border:1px solid #ef4444}
+.pulse{animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.btn{padding:9px 18px;border-radius:8px;border:none;cursor:pointer;font-size:0.85rem;font-weight:600;transition:all .2s;display:inline-flex;align-items:center;gap:7px}
+.btn-p{background:#4a4aff;color:#fff}.btn-p:hover{background:#3a3aef;transform:translateY(-1px)}
+.btn-s{background:#22c55e;color:#fff}.btn-s:hover{background:#16a34a}
+.btn-d{background:#ef4444;color:#fff}.btn-d:hover{background:#dc2626}
+.btn-w{background:#f59e0b;color:#000}.btn-w:hover{background:#d97706}
+.btn-g{background:transparent;color:#888;border:1px solid #2a2a4e}.btn-g:hover{border-color:#4a4aff;color:#4a4aff}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.fg{margin-bottom:14px}
+.fg label{display:block;font-size:0.78rem;color:#888;margin-bottom:5px}
+.fc{width:100%;padding:9px 13px;background:#0f0f1a;border:1px solid #2a2a4e;border-radius:8px;color:#e0e0f0;font-size:0.85rem}
+.fc:focus{outline:none;border-color:#4a4aff}
+select.fc option{background:#1a1a2e}
+.ccard{background:#0f0f1a;border:1px solid #2a2a4e;border-radius:10px;padding:14px;margin-bottom:10px;transition:border-color .2s}
+.ccard:hover{border-color:#4a4aff}
+.ccard.sel{border-color:#22c55e;background:#0a1a0f}
+.chdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.crank{font-size:1.1rem;font-weight:700;color:#4a4aff;min-width:28px}
+.cid{font-weight:600;color:#e0e0f0;flex:1;margin:0 8px;font-size:0.9rem}
+.sbg{padding:3px 10px;border-radius:16px;font-weight:700;font-size:0.82rem}
+.sh{background:#0f2a1a;color:#22c55e;border:1px solid #22c55e}
+.sm{background:#1a1a0f;color:#f59e0b;border:1px solid #f59e0b}
+.sl{background:#2a1a0f;color:#f97316;border:1px solid #f97316}
+.sbar{height:5px;background:#2a2a4e;border-radius:3px;margin:6px 0;overflow:hidden}
+.sfill{height:100%;border-radius:3px;transition:width .5s}
+.sfill.h{background:linear-gradient(90deg,#22c55e,#4ade80)}
+.sfill.m{background:linear-gradient(90deg,#f59e0b,#fbbf24)}
+.sfill.l{background:linear-gradient(90deg,#f97316,#fb923c)}
+.cmeta{display:flex;gap:14px;font-size:0.72rem;color:#888;margin-top:6px;flex-wrap:wrap}
+.bpass{color:#22c55e}.bfail{color:#ef4444}
+.sbd{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.sbi{background:#1a1a2e;border-radius:6px;padding:7px}
+.sbl{font-size:0.68rem;color:#888;margin-bottom:3px}
+.sbs{font-size:0.88rem;font-weight:700;color:#e0e0f0}
+.ecard{background:#0f0f1a;border:1px solid #2a2a4e;border-radius:10px;padding:14px;margin-bottom:10px}
+.ehdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.einv{color:#22c55e;font-size:0.72rem;font-weight:600}
+.erej{color:#888;font-size:0.72rem;font-weight:600}
+.esubj{font-weight:600;color:#e0e0f0;margin-bottom:5px;font-size:0.9rem}
+.eprev{font-size:0.78rem;color:#888;line-height:1.5;max-height:55px;overflow:hidden}
+.eact{display:flex;gap:7px;margin-top:9px}
+.logbox{background:#0a0a14;border:1px solid #1a1a2e;border-radius:8px;padding:10px;height:190px;overflow-y:auto;font-family:'Courier New',monospace;font-size:0.73rem}
+.le{padding:2px 0}
+.lt{color:#4a4aff;margin-right:7px}
+.li{color:#22c55e}.lw{color:#f59e0b}.ler{color:#ef4444}
+.stat{background:#1a1a2e;border:1px solid #2a2a4e;border-radius:10px;padding:14px;text-align:center}
+.sv{font-size:1.9rem;font-weight:700;color:#4a4aff}
+.sl2{font-size:0.72rem;color:#888;margin-top:3px}
+.tabs{display:flex;gap:3px;margin-bottom:18px;border-bottom:1px solid #2a2a4e}
+.tab{padding:9px 18px;cursor:pointer;font-size:0.85rem;color:#888;border-bottom:2px solid transparent;transition:all .2s}
+.tab.active{color:#4a4aff;border-bottom-color:#4a4aff}
+.tc{display:none}.tc.active{display:block}
+.mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:1000;align-items:center;justify-content:center}
+.mo.open{display:flex}
+.md{background:#1a1a2e;border:1px solid #2a2a4e;border-radius:12px;padding:22px;max-width:580px;width:90%;max-height:80vh;overflow-y:auto}
+.md h3{font-size:1rem;margin-bottom:14px;color:#e0e0f0}
+.md textarea{width:100%;background:#0f0f1a;border:1px solid #2a2a4e;border-radius:8px;color:#e0e0f0;padding:10px;font-size:0.78rem;line-height:1.6;resize:vertical;min-height:180px}
+.mact{display:flex;gap:9px;margin-top:14px;justify-content:flex-end}
+.hitl{background:linear-gradient(135deg,#1a1a0f,#2a1a0f);border:1px solid #f59e0b;border-radius:10px;padding:14px 18px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.hitl h3{color:#f59e0b;font-size:0.95rem}
+.hitl p{color:#888;font-size:0.78rem;margin-top:3px}
+.policy-tag{background:#1a1a3e;color:#4a4aff;padding:3px 9px;border-radius:12px;font-size:0.68rem;display:inline-block;margin:2px}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:#0f0f1a}
+::-webkit-scrollbar-thumb{background:#2a2a4e;border-radius:3px}
+@media(max-width:768px){.grid2,.grid3{grid-template-columns:1fr}.pipeline{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>🤖 HR Screening Agent &nbsp;<span>CUGA</span></h1>
+    <div class="powered">Powered by IBM WatsonX AI · CUGA Agentic Framework · 6 Agents</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px">
+    <span id="statusBadge" class="sbadge s-idle">⚪ Idle</span>
+    <button class="btn btn-g" onclick="resetWorkflow()">↺ Reset</button>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- Pipeline -->
+  <div class="card">
+    <div class="card-hdr"><span>🔄</span><h2>Screening Pipeline — 6 Agents</h2></div>
+    <div class="pipeline">
+      <div class="step"><div class="step-c" id="s1">1</div><div class="step-lbl">Parse Resumes<br><small style="color:#555">Agent 1</small></div></div>
+      <div class="conn" id="c1"></div>
+      <div class="step"><div class="step-c" id="s2">2</div><div class="step-lbl">Anonymize PII<br><small style="color:#555">Agent 3</small></div></div>
+      <div class="conn" id="c2"></div>
+      <div class="step"><div class="step-c" id="s3">3</div><div class="step-lbl">Score & Rank<br><small style="color:#555">Agent 2</small></div></div>
+      <div class="conn" id="c3"></div>
+      <div class="step"><div class="step-c" id="s4">4</div><div class="step-lbl">Bias Check<br><small style="color:#555">Agent 3</small></div></div>
+      <div class="conn" id="c4"></div>
+      <div class="step"><div class="step-c" id="s5">⏸</div><div class="step-lbl">Human Review<br><small style="color:#555">Agent 4 HITL</small></div></div>
+      <div class="conn" id="c5"></div>
+      <div class="step"><div class="step-c" id="s6">📧</div><div class="step-lbl">Email Drafts<br><small style="color:#555">Agent 5</small></div></div>
+      <div class="conn" id="c6"></div>
+      <div class="step"><div class="step-c" id="s7">📤</div><div class="step-lbl">Send Emails<br><small style="color:#555">Agent 6</small></div></div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('start',this)">🚀 Start</div>
+    <div class="tab" onclick="switchTab('shortlist',this)">📋 Shortlist Review</div>
+    <div class="tab" onclick="switchTab('emails',this)">📧 Email Drafts</div>
+    <div class="tab" onclick="switchTab('sent',this)">📤 Sent Emails</div>
+    <div class="tab" onclick="switchTab('bias',this)">🛡️ Bias Report</div>
+    <div class="tab" onclick="switchTab('logs',this)">📜 Logs</div>
+  </div>
+
+  <!-- TAB: Start -->
+  <div id="tab-start" class="tc active">
+    <div class="grid2">
+      <div class="card">
+        <div class="card-hdr"><span>⚙️</span><h2>Pipeline Configuration</h2></div>
+        <div class="fg">
+          <label>Job Description</label>
+          <select id="jobSelect" class="fc">
+            {% for jd in job_descriptions %}
+            <option value="{{ jd.filename }}">{{ jd.job_title }} ({{ jd.filename }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="grid2" style="gap:10px">
+          <div class="fg"><label>Top N Candidates</label><input type="number" id="topN" class="fc" value="5" min="1" max="20"></div>
+          <div class="fg"><label>Min Score (0-100)</label><input type="number" id="minScore" class="fc" value="60" min="0" max="100"></div>
+        </div>
+        <div style="display:flex;gap:9px;margin-top:6px">
+          <button class="btn btn-p" id="startBtn" onclick="startPipeline()">🚀 Start Screening</button>
+          <button class="btn btn-g" onclick="resetWorkflow()">↺ Reset</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hdr"><span>📊</span><h2>Overview</h2></div>
+        <div class="grid3" style="gap:10px;margin-bottom:14px">
+          <div class="stat"><div class="sv" id="statR">{{ resume_count }}</div><div class="sl2">Resumes</div></div>
+          <div class="stat"><div class="sv" id="statS">0</div><div class="sl2">Scored</div></div>
+          <div class="stat"><div class="sv" id="statSL">0</div><div class="sl2">Shortlisted</div></div>
+        </div>
+        <div class="fg"><label>CUGA Bias Prevention Policies</label>
+          <div style="margin-top:5px">
+            <span class="policy-tag">🛡️ Intent Guard</span>
+            <span class="policy-tag">📖 Playbook</span>
+            <span class="policy-tag">🔧 Tool Guide</span>
+            <span class="policy-tag">✅ Tool Approval</span>
+            <span class="policy-tag">📋 Output Formatter</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: Shortlist -->
+  <div id="tab-shortlist" class="tc">
+    <div id="hitlBanner" class="hitl" style="display:none">
+      <div><h3>⏸️ Human Review Required — CUGA HITL Gate</h3><p>AI has proposed a shortlist. Review each candidate and approve or reject to proceed.</p></div>
+      <div style="display:flex;gap:9px">
+        <button class="btn btn-s" onclick="approveShortlist()">✅ Approve Shortlist</button>
+        <button class="btn btn-d" onclick="rejectShortlist()">❌ Reject</button>
+      </div>
+    </div>
+    <div id="shortlistContainer">
+      <div style="text-align:center;padding:40px;color:#888"><div style="font-size:3rem;margin-bottom:10px">📋</div><p>Run the pipeline to see candidate shortlist</p></div>
+    </div>
+  </div>
+
+  <!-- TAB: Emails -->
+  <div id="tab-emails" class="tc">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <h3 style="color:#c0c0e0;font-size:0.95rem">📧 Email Drafts for Review</h3>
+      <button class="btn btn-p" id="sendEmailsBtn" onclick="sendApprovedEmails()" style="display:none">📤 Send All Approved Emails</button>
+    </div>
+    <div id="emailsContainer">
+      <div style="text-align:center;padding:40px;color:#888"><div style="font-size:3rem;margin-bottom:10px">📧</div><p>Approve the shortlist to generate email drafts</p></div>
+    </div>
+  </div>
+
+  <!-- TAB: Sent Emails -->
+  <div id="tab-sent" class="tc">
+    <div id="sentEmailsContainer">
+      <div style="text-align:center;padding:40px;color:#888"><div style="font-size:3rem;margin-bottom:10px">📤</div><p>No emails sent yet. Approve and send email drafts first.</p></div>
+    </div>
+  </div>
+
+  <!-- TAB: Bias Report -->
+  <div id="tab-bias" class="tc">
+    <div id="biasContainer">
+      <div style="text-align:center;padding:40px;color:#888"><div style="font-size:3rem;margin-bottom:10px">🛡️</div><p>Run the pipeline to see the bias prevention report</p></div>
+    </div>
+  </div>
+
+  <!-- TAB: Logs -->
+  <div id="tab-logs" class="tc">
+    <div class="card">
+      <div class="card-hdr"><span>📜</span><h2>Pipeline Logs</h2><button class="btn btn-g" style="margin-left:auto;padding:3px 9px;font-size:0.72rem" onclick="document.getElementById('logBox').innerHTML=''">Clear</button></div>
+      <div class="logbox" id="logBox"><div class="le"><span class="lt">--:--:--</span><span class="li">Dashboard ready. Configure and start the pipeline.</span></div></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Email Edit Modal -->
+<div class="mo" id="emailModal">
+  <div class="md">
+    <h3>✏️ Edit Email Draft</h3>
+    <div class="fg"><label>Subject</label><input type="text" id="editSubject" class="fc"></div>
+    <div class="fg"><label>Body</label><textarea id="editBody"></textarea></div>
+    <div class="mact">
+      <button class="btn btn-g" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-p" onclick="saveEmailEdit()">💾 Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentEmailId=null,pollTimer=null,currentStep=0;
+
+function switchTab(name,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tc').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  if(el)el.classList.add('active');
+  if(name==='shortlist')loadShortlist();
+  if(name==='emails')loadEmails();
+  if(name==='sent')loadSentEmails();
+  if(name==='bias')loadBiasReport();
+}
+
+function updateStatus(s){
+  const b=document.getElementById('statusBadge');
+  const map={idle:['s-idle','⚪ Idle'],running:['s-run pulse','⚡ Running'],awaiting_approval:['s-wait','⏸ Awaiting Approval'],generating_emails:['s-run pulse','📧 Generating Emails'],completed:['s-done','✅ Complete'],rejected:['s-err','❌ Rejected'],error:['s-err','❌ Error']};
+  const [cls,txt]=map[s]||['s-idle','⚪ Idle'];
+  b.className='sbadge '+cls; b.textContent=txt;
+}
+
+function setStep(n){
+  for(let i=1;i<=7;i++){
+    const el=document.getElementById('s'+i);
+    const cn=document.getElementById('c'+i);
+    if(i<n){el.className='step-c done';if(cn)cn.className='conn done';}
+    else if(i===n){el.className='step-c active';if(cn)cn.className='conn';}
+    else{el.className='step-c';if(cn)cn.className='conn';}
+  }
+}
+
+function addLog(msg,lvl='info'){
+  const box=document.getElementById('logBox');
+  const t=new Date().toTimeString().slice(0,8);
+  const cls={info:'li',warning:'lw',error:'ler'}[lvl]||'li';
+  box.innerHTML+=`<div class="le"><span class="lt">${t}</span><span class="${cls}">${msg}</span></div>`;
+  box.scrollTop=box.scrollHeight;
+}
+
+async function startPipeline(){
+  const jd=document.getElementById('jobSelect').value;
+  const topN=parseInt(document.getElementById('topN').value)||5;
+  const minScore=parseInt(document.getElementById('minScore').value)||60;
+  document.getElementById('startBtn').disabled=true;
+  updateStatus('running'); setStep(1);
+  addLog('Starting HR screening pipeline for: '+jd);
+  try{
+    const r=await fetch('/api/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({job_description:jd,top_n:topN,min_score:minScore})});
+    const d=await r.json();
+    if(d.error){addLog('Error: '+d.error,'error');updateStatus('error');document.getElementById('startBtn').disabled=false;return;}
+    addLog('Pipeline started successfully');
+    pollTimer=setInterval(pollStatus,2000);
+  }catch(e){addLog('Failed to start: '+e,'error');updateStatus('error');document.getElementById('startBtn').disabled=false;}
+}
+
+async function pollStatus(){
+  try{
+    const r=await fetch('/api/status');
+    const d=await r.json();
+    updateStatus(d.status);
+    setStep(d.current_step||1);
+    document.getElementById('statS').textContent=d.scored_candidates?.length||0;
+    document.getElementById('statSL').textContent=d.shortlist?.shortlisted_count||d.shortlist?.approved_candidates?.length||0;
+    if(d.logs&&d.logs.length>0){
+      const box=document.getElementById('logBox');
+      const last=d.logs[d.logs.length-1];
+      const cls={info:'li',warning:'lw',error:'ler'}[last.level]||'li';
+      if(!box.innerHTML.includes(last.message)){
+        box.innerHTML+=`<div class="le"><span class="lt">${last.timestamp}</span><span class="${cls}">${last.message}</span></div>`;
+        box.scrollTop=box.scrollHeight;
+      }
+    }
+    if(d.status==='awaiting_approval'){
+      clearInterval(pollTimer);
+      document.getElementById('hitlBanner').style.display='flex';
+      loadShortlist();
+      addLog('⏸ Pipeline paused — human review required','warning');
+    }
+    if(d.status==='completed'){
+      clearInterval(pollTimer);
+      setStep(6);
+      addLog('✅ Pipeline complete! Review email drafts.');
+      document.getElementById('startBtn').disabled=false;
+    }
+    if(d.status==='error'){clearInterval(pollTimer);addLog('Pipeline error: '+(d.error||'unknown'),'error');document.getElementById('startBtn').disabled=false;}
+  }catch(e){}
+}
+
+async function loadShortlist(){
+  try{
+    const r=await fetch('/api/shortlist');
+    const d=await r.json();
+    const container=document.getElementById('shortlistContainer');
+    if(!d||!d.shortlisted_candidates||d.shortlisted_candidates.length===0){
+      container.innerHTML='<div style="text-align:center;padding:40px;color:#888"><div style="font-size:3rem;margin-bottom:10px">📋</div><p>No shortlist available yet</p></div>';
+      return;
+    }
+    document.getElementById('hitlBanner').style.display='flex';
+    
+    // Count approved and rejected
+    const approved=d.shortlisted_candidates.filter(c=>c.individual_status==='approved').length;
+    const rejected=d.shortlisted_candidates.filter(c=>c.individual_status==='rejected').length;
+    const pending=d.shortlisted_candidates.length-approved-rejected;
+    
+    let html=`<div style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+      <span style="color:#888;font-size:0.82rem">Showing ${d.shortlisted_candidates.length} shortlisted candidates (min score: ${d.min_score_threshold})</span>
+      <div style="display:flex;gap:10px;font-size:0.75rem">
+        <span style="color:#22c55e">✅ Approved: ${approved}</span>
+        <span style="color:#ef4444">❌ Rejected: ${rejected}</span>
+        <span style="color:#f59e0b">⏳ Pending: ${pending}</span>
+      </div>
+    </div>`;
+    
+    d.shortlisted_candidates.forEach(c=>{
+      const sc=c.overall_score||0;
+      const cls=sc>=75?'sh':sc>=60?'sm':'sl';
+      const fcls=sc>=75?'h':sc>=60?'m':'l';
+      const bp=c.bias_check_passed!==false;
+      const str=(c.strengths||[]).slice(0,3).join(', ')||'N/A';
+      const gaps=(c.gaps||[]).slice(0,2).join(', ')||'N/A';
+      const bd=c.score_breakdown||{};
+      const status=c.individual_status||'pending';
+      const cid=c.candidate_id||'unknown';
+      
+      // Card border color based on status
+      let borderStyle='';
+      if(status==='approved')borderStyle='border-left:4px solid #22c55e';
+      else if(status==='rejected')borderStyle='border-left:4px solid #ef4444';
+      
+      html+=`<div class="ccard" style="${borderStyle}" id="card-${cid}">
+        <div class="chdr">
+          <span class="crank">#${c.shortlist_rank||c.rank||'?'}</span>
+          <span class="cid">${cid}</span>
+          <span class="sbg ${cls}">${sc}/100</span>
+        </div>
+        <div class="sbar"><div class="sfill ${fcls}" style="width:${sc}%"></div></div>
+        <div class="cmeta">
+          <span>📌 ${c.recommendation||'N/A'}</span>
+          <span class="${bp?'bpass':'bfail'}">${bp?'✅ Bias Check Passed':'⚠️ Review Required'}</span>
+          <span>🏆 ${c.priority_label||c.priority||''}</span>
+        </div>
+        <div class="sbd">
+          <div class="sbi"><div class="sbl">Technical Skills</div><div class="sbs">${bd.technical_skills||'N/A'}</div></div>
+          <div class="sbi"><div class="sbl">Experience</div><div class="sbs">${bd.experience||'N/A'}</div></div>
+          <div class="sbi"><div class="sbl">Education</div><div class="sbs">${bd.education||'N/A'}</div></div>
+          <div class="sbi"><div class="sbl">Soft Skills</div><div class="sbs">${bd.soft_skills||'N/A'}</div></div>
+        </div>
+        <div style="margin-top:8px;font-size:0.75rem;color:#888">
+          <strong style="color:#aaa">Strengths:</strong> ${str}<br>
+          <strong style="color:#aaa">Gaps:</strong> ${gaps}
+        </div>
+        <div style="margin-top:10px;display:flex;gap:7px;align-items:center" id="actions-${cid}">
+          ${status==='pending'?`
+            <button class="btn btn-s" style="padding:6px 14px;font-size:0.78rem" onclick="approveCandidate('${cid}')">✅ Approve</button>
+            <button class="btn btn-d" style="padding:6px 14px;font-size:0.78rem" onclick="rejectCandidate('${cid}')">❌ Reject</button>
+          `:''}
+          ${status==='approved'?`
+            <span style="color:#22c55e;font-size:0.82rem;font-weight:600">✅ Approved</span>
+            <button class="btn btn-g" style="padding:4px 10px;font-size:0.72rem" onclick="undoDecision('${cid}')">↺ Undo</button>
+          `:''}
+          ${status==='rejected'?`
+            <span style="color:#ef4444;font-size:0.82rem;font-weight:600">❌ Rejected</span>
+            <button class="btn btn-g" style="padding:4px 10px;font-size:0.72rem" onclick="undoDecision('${cid}')">↺ Undo</button>
+          `:''}
+        </div>
+      </div>`;
+    });
+    container.innerHTML=html;
+  }catch(e){console.error(e);}
+}
+
+async function approveCandidate(candidateId){
+  try{
+    const r=await fetch('/api/candidate/'+candidateId+'/approve',{method:'POST'});
+    const d=await r.json();
+    if(d.error){addLog('Failed to approve candidate: '+d.error,'error');return;}
+    addLog(`✅ Approved candidate: ${candidateId}`);
+    loadShortlist();
+  }catch(e){addLog('Approval failed: '+e,'error');}
+}
+
+async function rejectCandidate(candidateId){
+  const reason=prompt('Reason for rejection (optional):','Does not meet specific requirements')||'Not specified';
+  try{
+    const r=await fetch('/api/candidate/'+candidateId+'/reject',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({reason})});
+    const d=await r.json();
+    if(d.error){addLog('Failed to reject candidate: '+d.error,'error');return;}
+    addLog(`❌ Rejected candidate: ${candidateId} - Reason: ${reason}`);
+    loadShortlist();
+  }catch(e){addLog('Rejection failed: '+e,'error');}
+}
+
+async function undoDecision(candidateId){
+  try{
+    const r=await fetch('/api/candidate/'+candidateId+'/undo',{method:'POST'});
+    const d=await r.json();
+    if(d.error){addLog('Failed to undo decision: '+d.error,'error');return;}
+    addLog(`↺ Undid decision for candidate: ${candidateId}`);
+    loadShortlist();
+  }catch(e){addLog('Undo failed: '+e,'error');}
+}
+
+async function approveShortlist(){
+  const approver=prompt('Your name (for audit trail):','HR Manager')||'HR Manager';
+  try{
+    const r=await fetch('/api/approve_shortlist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({approved_by:approver})});
+    const d=await r.json();
+    if(d.error){addLog('Error: '+d.error,'error');return;}
+    addLog(`✅ Shortlist approved by ${approver} — ${d.approved_count} candidates`);
+    document.getElementById('hitlBanner').style.display='none';
+    updateStatus('generating_emails'); setStep(6);
+    pollTimer=setInterval(pollStatus,2000);
+    setTimeout(()=>switchTab('emails',document.querySelectorAll('.tab')[2]),2000);
+  }catch(e){addLog('Approval failed: '+e,'error');}
+}
+
+async function rejectShortlist(){
+  const reason=prompt('Reason for rejection (optional):','Does not meet requirements')||'Not specified';
+  try{
+    await fetch('/api/reject_shortlist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({reason,rejected_by:'HR Manager'})});
+    addLog('❌ Shortlist rejected: '+reason,'warning');
+    updateStatus('rejected');
+    document.getElementById('hitlBanner').style.display='none';
+    document.getElementById('startBtn').disabled=false;
+  }catch(e){addLog('Rejection failed: '+e,'error');}
+}
+
+async function loadEmails(){
+  try{
+    const r=await fetch('/api/emails');
+    const d=await r.json();
+    const container=document.getElementById('emailsContainer');
+    const invites=d.invitation_emails||[];
+    const rejects=d.rejection_emails||[];
+    if(invites.length===0&&rejects.length===0){
+      container.innerHTML='<div style="text-align:center;padding:40px;color:#888"><div style="font-size:3rem;margin-bottom:10px">📧</div><p>No email drafts yet</p></div>';
+      document.getElementById('sendEmailsBtn').style.display='none';
+      return;
+    }
+    // Check if any emails are approved
+    const hasApproved=[...invites,...rejects].some(e=>e.status==='APPROVED'||e.status==='EDITED');
+    document.getElementById('sendEmailsBtn').style.display=hasApproved?'inline-flex':'none';
+    
+    let html=`<div style="margin-bottom:14px;display:flex;gap:14px;flex-wrap:wrap">
+      <span style="color:#22c55e;font-size:0.82rem">✉️ ${invites.length} Interview Invitations</span>
+      <span style="color:#888;font-size:0.82rem">📩 ${rejects.length} Rejection Emails</span>
+    </div>`;
+    if(invites.length>0){
+      html+='<h3 style="color:#22c55e;font-size:0.9rem;margin-bottom:10px">📨 Interview Invitations</h3>';
+      invites.forEach(e=>{
+        const preview=(e.body||'').slice(0,120)+'...';
+        const approved=e.status==='APPROVED'||e.status==='EDITED';
+        html+=`<div class="ecard">
+          <div class="ehdr"><span class="einv">✉️ INTERVIEW INVITATION</span><span style="font-size:0.72rem;color:${approved?'#22c55e':'#888'}">${approved?'✅ Approved':'⏳ Pending'}</span></div>
+          <div class="esubj">${e.subject||'No subject'}</div>
+          <div class="eprev">${preview}</div>
+          <div class="eact">
+            <button class="btn btn-s" style="padding:5px 12px;font-size:0.75rem" onclick="approveEmail('${e.email_id}')">✅ Approve</button>
+            <button class="btn btn-g" style="padding:5px 12px;font-size:0.75rem" onclick="editEmail('${e.email_id}','${(e.subject||'').replace(/'/g,"\\'")}',\`${(e.body||'').replace(/`/g,'\\`')}\`)">✏️ Edit</button>
+          </div>
+        </div>`;
+      });
+    }
+    if(rejects.length>0){
+      html+='<h3 style="color:#888;font-size:0.9rem;margin:14px 0 10px">📩 Rejection Emails</h3>';
+      rejects.forEach(e=>{
+        const preview=(e.body||'').slice(0,100)+'...';
+        const approved=e.status==='APPROVED'||e.status==='EDITED';
+        html+=`<div class="ecard">
+          <div class="ehdr"><span class="erej">📩 REJECTION</span><span style="font-size:0.72rem;color:${approved?'#22c55e':'#888'}">${approved?'✅ Approved':'⏳ Pending'}</span></div>
+          <div class="esubj">${e.subject||'No subject'}</div>
+          <div class="eprev">${preview}</div>
+          <div class="eact">
+            <button class="btn btn-s" style="padding:5px 12px;font-size:0.75rem" onclick="approveEmail('${e.email_id}')">✅ Approve</button>
+            <button class="btn btn-g" style="padding:5px 12px;font-size:0.75rem" onclick="editEmail('${e.email_id}','${(e.subject||'').replace(/'/g,"\\'")}',\`${(e.body||'').replace(/`/g,'\\`')}\`)">✏️ Edit</button>
+          </div>
+        </div>`;
+      });
+    }
+    container.innerHTML=html;
+  }catch(e){console.error(e);}
+}
+
+async function approveEmail(id){
+  try{
+    await fetch('/api/emails/'+id+'/approve',{method:'POST'});
+    addLog('Email '+id+' approved');
+    loadEmails();
+  }catch(e){addLog('Failed to approve email','error');}
+}
+
+function editEmail(id,subject,body){
+  currentEmailId=id;
+  document.getElementById('editSubject').value=subject;
+  document.getElementById('editBody').value=body;
+  document.getElementById('emailModal').classList.add('open');
+}
+
+async function saveEmailEdit(){
+  if(!currentEmailId)return;
+  const subject=document.getElementById('editSubject').value;
+  const body=document.getElementById('editBody').value;
+  try{
+    await fetch('/api/emails/'+currentEmailId+'/edit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({subject,body})});
+    addLog('Email '+currentEmailId+' updated');
+    closeModal(); loadEmails();
+  }catch(e){addLog('Failed to save email edit','error');}
+}
+
+function closeModal(){document.getElementById('emailModal').classList.remove('open');currentEmailId=null;}
+
+async function loadBiasReport(){
+  try{
+    const r=await fetch('/api/bias_report');
+    const d=await r.json();
+    const container=document.getElementById('biasContainer');
+    if(!d||!d.screening_summary){
+      container.innerHTML='<div style="text-align:center;padding:40px;color:#888"><div style="font-size:3rem;margin-bottom:10px">🛡️</div><p>No bias report available yet</p></div>';
+      return;
+    }
+    const s=d.screening_summary||{};
+    const dist=d.score_distribution||{};
+    const policies=d.cuga_policies_applied||[];
+    let html=`<div class="grid3" style="margin-bottom:18px">
+      <div class="stat"><div class="sv">${s.total_candidates_screened||0}</div><div class="sl2">Total Screened</div></div>
+      <div class="stat"><div class="sv" style="color:#22c55e">${s.bias_checks_passed||0}</div><div class="sl2">Bias Checks Passed</div></div>
+      <div class="stat"><div class="sv" style="color:#f59e0b">${s.flagged_for_human_review||0}</div><div class="sl2">Flagged for Review</div></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <div class="card-hdr"><span>📊</span><h2>Score Distribution</h2></div>
+        ${Object.entries(dist).map(([k,v])=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #2a2a4e;font-size:0.82rem"><span style="color:#888">${k}</span><span style="font-weight:700;color:#e0e0f0">${v}</span></div>`).join('')}
+      </div>
+      <div class="card">
+        <div class="card-hdr"><span>🛡️</span><h2>CUGA Policies Applied</h2></div>
+        ${policies.map(p=>`<div style="padding:6px 0;border-bottom:1px solid #2a2a4e;font-size:0.8rem;color:#c0c0e0">✅ ${p}</div>`).join('')}
+        <div style="margin-top:12px;font-size:0.78rem;color:#888">
+          <strong style="color:#aaa">Scoring Basis:</strong> ${d.equal_opportunity_compliance?.scoring_basis||'Technical merit only'}
+        </div>
+      </div>
+    </div>`;
+    const recs=d.recommendations||[];
+    if(recs.length>0){
+      html+=`<div class="card"><div class="card-hdr"><span>💡</span><h2>Recommendations</h2></div>${recs.map(r=>`<div style="padding:7px 0;border-bottom:1px solid #2a2a4e;font-size:0.82rem;color:#c0c0e0">• ${r}</div>`).join('')}</div>`;
+    }
+    container.innerHTML=html;
+  }catch(e){console.error(e);}
+}
+
+async function sendApprovedEmails(){
+  if(!confirm('Send all approved emails to candidates? This action cannot be undone.')){return;}
+  try{
+    document.getElementById('sendEmailsBtn').disabled=true;
+    addLog('📤 Sending approved emails to candidates...');
+    const r=await fetch('/api/send_emails',{method:'POST'});
+    const d=await r.json();
+    if(d.error){addLog('Error sending emails: '+d.error,'error');document.getElementById('sendEmailsBtn').disabled=false;return;}
+    addLog('✅ Emails are being sent in background');
+    setTimeout(()=>{loadSentEmails();switchTab('sent',document.querySelectorAll('.tab')[3]);},3000);
+  }catch(e){addLog('Failed to send emails: '+e,'error');document.getElementById('sendEmailsBtn').disabled=false;}
+}
+
+async function loadSentEmails(){
+  try{
+    const r=await fetch('/api/sent_emails');
+    const d=await r.json();
+    const container=document.getElementById('sentEmailsContainer');
+    const sentEmails=d.sent_emails||[];
+    if(sentEmails.length===0){
+      container.innerHTML='<div style="text-align:center;padding:40px;color:#888"><div style="font-size:3rem;margin-bottom:10px">📤</div><p>No emails sent yet</p></div>';
+      return;
+    }
+    const invCount=d.invitation_count||0;
+    const rejCount=d.rejection_count||0;
+    const mode=d.delivery_mode||'DEMO';
+    let html=`<div style="margin-bottom:14px;display:flex;gap:14px;flex-wrap:wrap;align-items:center">
+      <span style="color:#22c55e;font-size:0.82rem">✉️ ${invCount} Interview Invitations Sent</span>
+      <span style="color:#888;font-size:0.82rem">📩 ${rejCount} Rejection Emails Sent</span>
+      <span style="color:#4a4aff;font-size:0.72rem;padding:3px 9px;background:#1a1a3e;border-radius:12px">${mode} Mode</span>
+    </div>`;
+    sentEmails.forEach(e=>{
+      const isInvite=e.email_type==='INTERVIEW_INVITATION';
+      const statusColor=e.status==='SENT'||e.status==='SENT_DEMO'?'#22c55e':'#ef4444';
+      const statusIcon=e.status==='SENT'||e.status==='SENT_DEMO'?'✅':'❌';
+      const time=new Date(e.sent_at).toLocaleString();
+      html+=`<div class="ecard" style="border-color:${isInvite?'#22c55e':'#888'}">
+        <div class="ehdr">
+          <span class="${isInvite?'einv':'erej'}">${isInvite?'✉️ INTERVIEW INVITATION':'📩 REJECTION'}</span>
+          <span style="font-size:0.72rem;color:${statusColor}">${statusIcon} ${e.status}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+          <span style="font-weight:600;color:#e0e0f0;font-size:0.85rem">${e.candidate_name||'Unknown'}</span>
+          <span style="font-size:0.72rem;color:#888">${time}</span>
+        </div>
+        <div style="font-size:0.75rem;color:#888;margin-bottom:3px">To: ${e.candidate_email||'N/A'}</div>
+        <div style="font-size:0.75rem;color:#888">ID: ${e.email_id||'N/A'}</div>
+        ${e.status==='FAILED'?`<div style="margin-top:8px"><button class="btn btn-w" style="padding:5px 12px;font-size:0.75rem" onclick="resendEmail('${e.email_id}')">🔄 Retry Send</button></div>`:''}
+      </div>`;
+    });
+    container.innerHTML=html;
+  }catch(e){console.error(e);}
+}
+
+async function resendEmail(id){
+  try{
+    addLog('Resending email '+id+'...');
+    const r=await fetch('/api/sent_emails/resend/'+id,{method:'POST'});
+    const d=await r.json();
+    if(d.error){addLog('Resend failed: '+d.error,'error');return;}
+    addLog('✅ Email resent successfully');
+    loadSentEmails();
+  }catch(e){addLog('Resend failed: '+e,'error');}
+}
+
+async function resetWorkflow(){
+  if(!confirm('Reset the workflow? All current progress will be cleared.'))return;
+  clearInterval(pollTimer);
+  try{
+    await fetch('/api/reset',{method:'POST'});
+    updateStatus('idle'); setStep(0);
+    document.getElementById('startBtn').disabled=false;
+    document.getElementById('hitlBanner').style.display='none';
+    document.getElementById('shortlistContainer').innerHTML='<div style="text-align:center;padding:40px;color:#888"><div style="font-size:3rem;margin-bottom:10px">📋</div><p>Run the pipeline to see candidate shortlist</p></div>';
+    document.getElementById('emailsContainer').innerHTML='<div style="text-align:center;padding:40px;color:#888"><div style="font-size:3rem;margin-bottom:10px">📧</div><p>Approve the shortlist to generate email drafts</p></div>';
+    document.getElementById('biasContainer').innerHTML='<div style="text-align:center;padding:40px;color:#888"><div style="font-size:3rem;margin-bottom:10px">🛡️</div><p>Run the pipeline to see the bias prevention report</p></div>';
+    document.getElementById('statS').textContent='0';
+    document.getElementById('statSL').textContent='0';
+    addLog('Workflow reset');
+  }catch(e){addLog('Reset failed: '+e,'error');}
+}
+
+// Close modal on overlay click
+document.getElementById('emailModal').addEventListener('click',function(e){if(e.target===this)closeModal();});
+</script>
+</body>
+</html>
