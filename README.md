@@ -82,7 +82,7 @@ An intelligent, production-ready resume screening system built with IBM's CUGA (
 ### Step 1: Clone the Repository
 
 ```bash
-git clone https://github.com/Abhilasha-Mangal/hr-screening-agent.git
+git clone https://github.com/ibm-self-serve-assets/hr-screening-agent.git
 cd hr-screening-agent
 ```
 
@@ -90,7 +90,8 @@ cd hr-screening-agent
 
 ```bash
 # Create virtual environment with Python 3.11+
-python3.11 -m venv venv
+# Use python3.11 if available, otherwise python3.12+ works too
+python3.11 -m venv venv || python3 -m venv venv
 
 # Activate it
 source venv/bin/activate  # On macOS/Linux
@@ -107,15 +108,15 @@ The CUGA framework is required for this application. Install it first:
 ```bash
 # Clone CUGA framework (if not already available)
 cd ..
-git clone https://github.com/ibm/cuga-agent.git
-cd cuga-agent
+git clone https://github.com/cuga-project/cuga-agent.git
 
-# Install CUGA in editable mode
-pip install -e .
-
-# Return to project directory
-cd ../hr-screening-agent
+# Install CUGA in editable mode (run from hr-screening-agent folder)
+cd hr-screening-agent
+pip install -e ../cuga-agent
 ```
+
+> **Note:** The correct GitHub organisation is `cuga-project`, not `ibm`.
+> Installing with `pip install -e ../cuga-agent` from inside the project directory keeps everything in one step.
 
 ### Step 4: Install Dependencies
 
@@ -205,19 +206,25 @@ Test that everything is installed correctly:
 ```bash
 # Test Python version
 python --version
-# Should show: Python 3.11.x or higher
+# Should show: Python 3.11.x or higher (3.12 also works)
 
-# Test CUGA import
-python -c "from cuga import CugaAgent; print('✓ CUGA installed successfully')"
-
-# Test watsonx import
-python -c "from ibm_watsonx_ai import Credentials; print('✓ watsonx SDK installed successfully')"
-
-# Test docling import
-python -c "from docling.document_converter import DocumentConverter; print('✓ Docling installed successfully')"
+# Test all critical imports in one command
+python -c "
+import cuga; print('✓ CUGA installed successfully')
+from ibm_watsonx_ai import APIClient; print('✓ watsonx SDK installed successfully')
+from docling.document_converter import DocumentConverter; print('✓ Docling installed successfully')
+import flask; print('✓ Flask installed successfully')
+print()
+print('🎉 All checks passed — ready to run!')
+"
 ```
 
 If all commands run without errors, you're ready to go!
+
+> **Expected warnings (harmless):**
+> - `tracker disabled` — analytics opt-out, not needed to run
+> - `Langchain Google GenAI not installed` — app uses watsonx/OpenAI instead
+> - `CUGA fallback mode` — CUGA is fully installed; this is an internal try/except message
 
 ## 💻 Usage
 
@@ -553,11 +560,13 @@ Based on testing with 100+ candidate resumes:
 ```
 hr-screening-agent/
 ├── agents/                          # 5 specialized agents
+│   ├── __init__.py                 # Package init
 │   ├── resume_parser_agent.py      # PDF/DOCX parsing with Docling
 │   ├── bias_guard_agent.py         # PII removal & bias validation
 │   ├── job_matcher_agent.py        # watsonx-powered scoring
 │   ├── shortlist_agent.py          # Ranking & HITL approval
-│   └── email_draft_agent.py        # Communication generation
+│   ├── email_draft_agent.py        # Communication generation
+│   └── email_sender_agent.py       # Email delivery (SMTP / demo mode)
 ├── policies/                        # CUGA policy definitions
 │   └── bias_prevention.py          # All 5 policy layers
 ├── data/                            # Sample data
@@ -575,10 +584,13 @@ hr-screening-agent/
 ├── templates/                       # Web UI templates
 │   └── dashboard.html              # Flask dashboard
 ├── images/                          # Screenshots & diagrams
-│   ├── architecture.png
+│   └── architecture.png
 ├── main.py                          # CLI orchestrator
 ├── dashboard.py                     # Web dashboard server
 ├── workflow_manager.py              # Pipeline coordination
+├── intent_chat_agent.py             # Intent/chat workflow agent
+├── policy_tracker.py                # Bias-prevention policy tracker
+├── milvus_policies.db               # Policy vector store (SQLite)
 ├── generate_resumes.py              # Sample data generator
 ├── requirements.txt                 # Python dependencies
 ├── .env.example                     # Environment template

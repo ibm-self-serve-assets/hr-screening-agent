@@ -328,3 +328,4 @@ settings.local.json
 # Ignore performance profiling
 *.prof
 *.lprof
+.cuga/
