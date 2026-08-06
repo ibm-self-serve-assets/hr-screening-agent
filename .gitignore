@@ -96,10 +96,7 @@ results/
 logs/
 *.log
 
-# Generated resumes and documents
-data/resumes/*.pdf
-data/resumes/*.docx
-!data/resumes/.gitkeep
+
 
 # Email drafts and sent emails
 output/emails/
