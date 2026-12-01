@@ -21,9 +21,9 @@ from langchain_core.tools import tool
 load_dotenv(Path(__file__).parent.parent / ".env")
 
 # Output paths
-BASE_DIR = Path(__file__).parent.parent
-OUTPUT_DIR = BASE_DIR / "output"
-OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+BASE_DIR = Path(__file__).parent.parent.resolve()
+OUTPUT_DIR = (BASE_DIR / "output").resolve()
+OUTPUT_DIR.mkdir(mode=0o700, parents=True, exist_ok=True)
 
 # Company settings from environment
 COMPANY_NAME = os.getenv("COMPANY_NAME", "TechCorp AI Solutions")

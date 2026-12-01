@@ -32,8 +32,8 @@ class WorkflowManager:
     """
     
     def __init__(self, storage_dir: str = "output"):
-        self.storage_dir = Path(storage_dir)
-        self.storage_dir.mkdir(parents=True, exist_ok=True)
+        self.storage_dir = Path(storage_dir).resolve()
+        self.storage_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
         self.workflow_file = self.storage_dir / "workflow_state.json"
         self.chat_history_file = self.storage_dir / "chat_history.json"
         

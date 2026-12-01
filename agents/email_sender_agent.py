@@ -7,6 +7,7 @@ Tracks sent emails and provides delivery status in the dashboard.
 import sys
 import os
 import json
+import ssl
 import smtplib
 from pathlib import Path
 from datetime import datetime
@@ -24,11 +25,11 @@ from langchain_core.tools import tool
 load_dotenv(Path(__file__).parent.parent / ".env")
 
 # Output paths
-BASE_DIR = Path(__file__).parent.parent
-OUTPUT_DIR = BASE_DIR / "output"
-OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-SENT_EMAILS_DIR = OUTPUT_DIR / "sent_emails"
-SENT_EMAILS_DIR.mkdir(parents=True, exist_ok=True)
+BASE_DIR = Path(__file__).parent.parent.resolve()
+OUTPUT_DIR = (BASE_DIR / "output").resolve()
+OUTPUT_DIR.mkdir(mode=0o700, parents=True, exist_ok=True)
+SENT_EMAILS_DIR = (OUTPUT_DIR / "sent_emails").resolve()
+SENT_EMAILS_DIR.mkdir(mode=0o700, parents=True, exist_ok=True)
 
 # Email configuration from environment
 SMTP_HOST = os.getenv("SMTP_HOST", "smtp.gmail.com")
@@ -105,12 +106,18 @@ def send_email_to_candidate(
             msg.attach(text_part)
             msg.attach(html_part)
             
-            # Send via SMTP
-            with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as server:
-                if SMTP_USE_TLS:
-                    server.starttls()
-                server.login(SMTP_USERNAME, SMTP_PASSWORD)
-                server.send_message(msg)
+            # Send via secure SMTP with verified SSL/TLS context
+            ssl_context = ssl.create_default_context()
+            if SMTP_PORT == 465:
+                with smtplib.SMTP_SSL(SMTP_HOST, SMTP_PORT, context=ssl_context) as server:
+                    server.login(SMTP_USERNAME, SMTP_PASSWORD)
+                    server.send_message(msg)
+            else:
+                with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as server:
+                    if SMTP_USE_TLS:
+                        server.starttls(context=ssl_context)
+                    server.login(SMTP_USERNAME, SMTP_PASSWORD)
+                    server.send_message(msg)
             
             result = {
                 "success": True,
@@ -125,9 +132,10 @@ def send_email_to_candidate(
                 "message": "Email sent successfully via SMTP"
             }
         
-        # Save sent email record
-        sent_file = SENT_EMAILS_DIR / f"{email_id}_sent.json"
-        with open(sent_file, 'w') as f:
+        # Save sent email record with sanitized filename
+        safe_email_id = "".join(c for c in email_id if c.isalnum() or c in ('-', '_'))
+        sent_file = SENT_EMAILS_DIR / f"{safe_email_id}_sent.json"
+        with open(sent_file, 'w', encoding='utf-8') as f:
             json.dump(result, f, indent=2)
         
         # Update sent emails log

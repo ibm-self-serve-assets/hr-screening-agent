@@ -35,19 +35,20 @@ def load_job_description(job_description_path: str) -> str:
         JSON string with the job description content
     """
     try:
+        base = Path(__file__).parent.parent.resolve()
         path = Path(job_description_path)
-        if not path.exists():
-            # Try relative to hr-screening-agent directory
-            base = Path(__file__).parent.parent
-            path = base / job_description_path
+        if not path.is_absolute():
+            path = (base / job_description_path).resolve()
+        else:
+            path = path.resolve()
         
-        if not path.exists():
+        if not path.exists() or not path.is_file() or path.suffix.lower() != '.json':
             return json.dumps({
                 "success": False,
-                "error": f"Job description file not found: {job_description_path}"
+                "error": f"Job description file not found or invalid format: {job_description_path}"
             })
         
-        with open(path, 'r') as f:
+        with open(path, 'r', encoding='utf-8') as f:
             jd_data = json.load(f)
         
         return json.dumps({

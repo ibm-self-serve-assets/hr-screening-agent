@@ -53,8 +53,8 @@ from policy_tracker import PolicyTracker, get_tracker, reset_tracker
 BASE_DIR = Path(__file__).parent
 RESUMES_DIR = os.getenv("RESUMES_DIRECTORY", "data/resumes")
 JD_DIR = os.getenv("JOB_DESCRIPTIONS_DIRECTORY", "data/job_descriptions")
-OUTPUT_DIR = BASE_DIR / "output"
-OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+OUTPUT_DIR = (BASE_DIR / "output").resolve()
+OUTPUT_DIR.mkdir(mode=0o700, parents=True, exist_ok=True)
 
 MIN_SCORE = int(os.getenv("MIN_SCORE_THRESHOLD", "60"))
 TOP_N = int(os.getenv("TOP_N_CANDIDATES", "5"))
@@ -704,6 +704,15 @@ class HRScreeningOrchestrator:
         print(f"\n📁 Output Files:")
         print(f"   • output/shortlist_approved.json")
         print(f"   • output/email_drafts.json")
+        print(f"   • output/bias_report.json")
+        print(f"\n🏆 Top Candidates:")
+        for c in approved[:3]:
+            score = c.get("overall_score", 0)
+            cid = c.get("candidate_id", "unknown")
+            rank = c.get("shortlist_rank", "?")
+            print(f"   #{rank} {cid}: {score}/100")
+        print(f"{'='*70}")
+
 
 # ============================================================
 # INTENT-BASED WORKFLOW
@@ -901,15 +910,6 @@ async def select_workflow_type() -> str:
         except (EOFError, KeyboardInterrupt):
             print("\n\nDefaulting to FIXED workflow...")
             return 'fixed'
-
-        print(f"   • output/bias_report.json")
-        print(f"\n🏆 Top Candidates:")
-        for c in approved[:3]:
-            score = c.get("overall_score", 0)
-            cid = c.get("candidate_id", "unknown")
-            rank = c.get("shortlist_rank", "?")
-            print(f"   #{rank} {cid}: {score}/100")
-        print(f"{'='*70}")
 
 
 # ============================================================

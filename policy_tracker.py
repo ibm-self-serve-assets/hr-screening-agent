@@ -60,8 +60,8 @@ class PolicyTracker:
     """
     
     def __init__(self, output_dir: str = "output"):
-        self.output_dir = Path(output_dir)
-        self.output_dir.mkdir(parents=True, exist_ok=True)
+        self.output_dir = Path(output_dir).resolve()
+        self.output_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
         self.events: List[PolicyEvent] = []
         self.policy_stats = {
             "total_checks": 0,

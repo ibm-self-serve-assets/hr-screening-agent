@@ -9,11 +9,14 @@ import os
 import json
 import asyncio
 from pathlib import Path
+import secrets
 from datetime import datetime
-from threading import Thread
+from threading import Thread, Lock
+from typing import Optional
 
 from flask import Flask, render_template, request, jsonify, session
 from flask_cors import CORS
+from werkzeug.utils import secure_filename
 
 # Add cuga-agent to path
 sys.path.insert(0, str(Path(__file__).parent.parent / "cuga-agent" / "src"))
@@ -29,16 +32,34 @@ from agents.email_sender_agent import EmailSenderAgent, send_batch_approved_emai
 
 # Flask app setup
 app = Flask(__name__)
-app.secret_key = os.getenv("DASHBOARD_SECRET_KEY", "hr-screening-secret-2026")
-CORS(app)
 
-# Paths
-BASE_DIR = Path(__file__).parent
-OUTPUT_DIR = BASE_DIR / "output"
-OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+# Secure secret key handling
+dashboard_secret = os.getenv("DASHBOARD_SECRET_KEY")
+if not dashboard_secret or dashboard_secret == "hr-screening-secret-2026" or dashboard_secret == "hr-screening-secret-key-2026":
+    dashboard_secret = secrets.token_hex(32)
+app.secret_key = dashboard_secret
 
-JD_DIR = BASE_DIR / os.getenv("JOB_DESCRIPTIONS_DIRECTORY", "data/job_descriptions")
-RESUMES_DIR = BASE_DIR / os.getenv("RESUMES_DIRECTORY", "data/resumes")
+# Restrict CORS to trusted origins
+allowed_origins_env = os.getenv("ALLOWED_CORS_ORIGINS", "http://localhost:5001,http://127.0.0.1:5001,http://localhost:3000,http://127.0.0.1:3000")
+allowed_origins = [o.strip() for o in allowed_origins_env.split(",") if o.strip()]
+CORS(app, resources={
+    r"/api/*": {
+        "origins": allowed_origins if allowed_origins else ["http://localhost:5001", "http://127.0.0.1:5001"],
+        "methods": ["GET", "POST"],
+        "allow_headers": ["Content-Type", "Authorization"]
+    }
+})
+
+# Paths (with secured directory permissions 0o700)
+BASE_DIR = Path(__file__).parent.resolve()
+OUTPUT_DIR = (BASE_DIR / "output").resolve()
+OUTPUT_DIR.mkdir(mode=0o700, parents=True, exist_ok=True)
+
+JD_DIR = (BASE_DIR / os.getenv("JOB_DESCRIPTIONS_DIRECTORY", "data/job_descriptions")).resolve()
+RESUMES_DIR = (BASE_DIR / os.getenv("RESUMES_DIRECTORY", "data/resumes")).resolve()
+
+# Thread synchronization lock for shared workflow state
+state_lock = Lock()
 
 # Global workflow state
 workflow_state = {
@@ -60,30 +81,43 @@ orchestrator = None
 
 
 def log(message: str, level: str = "info"):
-    """Add a log entry to the workflow state."""
+    """Add a log entry to the workflow state with thread safety."""
     entry = {
         "timestamp": datetime.now().strftime("%H:%M:%S"),
         "level": level,
         "message": message
     }
-    workflow_state["logs"].append(entry)
+    with state_lock:
+        workflow_state["logs"].append(entry)
     print(f"[{entry['timestamp']}] {message}")
 
 
+def _safe_output_path(filename: str) -> Optional[Path]:
+    """Validate and sanitize output file paths against path traversal."""
+    safe_name = secure_filename(os.path.basename(filename))
+    if not safe_name:
+        return None
+    target_path = (OUTPUT_DIR / safe_name).resolve()
+    if not target_path.is_relative_to(OUTPUT_DIR):
+        return None
+    return target_path
+
+
 def load_output_file(filename: str) -> dict:
-    """Load a JSON file from the output directory."""
-    path = OUTPUT_DIR / filename
-    if path.exists():
-        with open(path) as f:
+    """Load a JSON file safely from the output directory."""
+    path = _safe_output_path(filename)
+    if path and path.exists() and path.is_file():
+        with open(path, 'r', encoding='utf-8') as f:
             return json.load(f)
     return {}
 
 
 def save_output_file(filename: str, data: dict):
-    """Save data to the output directory."""
-    path = OUTPUT_DIR / filename
-    with open(path, 'w') as f:
-        json.dump(data, f, indent=2)
+    """Save data safely to the output directory."""
+    path = _safe_output_path(filename)
+    if path:
+        with open(path, 'w', encoding='utf-8') as f:
+            json.dump(data, f, indent=2)
 
 
 # ============================================================
@@ -122,36 +156,42 @@ def index():
 
 @app.route('/api/status')
 def get_status():
-    """Get current workflow status."""
-    return jsonify(workflow_state)
+    """Get current workflow status with thread safety."""
+    with state_lock:
+        return jsonify(dict(workflow_state))
 
 
 @app.route('/api/start', methods=['POST'])
 def start_workflow():
-    """Start the HR screening pipeline."""
+    """Start the HR screening pipeline with path validation."""
     global workflow_state, orchestrator
     
     data = request.json or {}
-    jd_filename = data.get("job_description", "ai_engineer.json")
-    top_n = int(data.get("top_n", 5))
-    min_score = int(data.get("min_score", 60))
+    raw_jd = data.get("job_description", "ai_engineer.json")
+    jd_filename = secure_filename(os.path.basename(raw_jd))
+    top_n = max(1, min(100, int(data.get("top_n", 5))))
+    min_score = max(0, min(100, int(data.get("min_score", 60))))
     
-    jd_path = JD_DIR / jd_filename
-    if not jd_path.exists():
-        return jsonify({"error": f"Job description not found: {jd_filename}"}), 400
+    if not jd_filename.endswith(".json"):
+        return jsonify({"error": "Invalid job description file format. Must be .json"}), 400
     
-    # Reset state
-    workflow_state.update({
-        "status": "running",
-        "current_step": 0,
-        "logs": [],
-        "error": None,
-        "parsed_resumes": [],
-        "scored_candidates": [],
-        "shortlist": {},
-        "emails": {},
-        "bias_report": {}
-    })
+    jd_path = (JD_DIR / jd_filename).resolve()
+    if not jd_path.is_relative_to(JD_DIR) or not jd_path.exists() or not jd_path.is_file():
+        return jsonify({"error": f"Job description not found or unauthorized: {jd_filename}"}), 400
+    
+    # Reset state under lock
+    with state_lock:
+        workflow_state.update({
+            "status": "running",
+            "current_step": 0,
+            "logs": [],
+            "error": None,
+            "parsed_resumes": [],
+            "scored_candidates": [],
+            "shortlist": {},
+            "emails": {},
+            "bias_report": {}
+        })
     
     # Run pipeline in background thread
     def run_pipeline():
@@ -162,8 +202,9 @@ def start_workflow():
                 _run_pipeline_async(str(jd_path), top_n, min_score)
             )
         except Exception as e:
-            workflow_state["status"] = "error"
-            workflow_state["error"] = str(e)
+            with state_lock:
+                workflow_state["status"] = "error"
+                workflow_state["error"] = str(e)
             log(f"Pipeline error: {e}", "error")
         finally:
             loop.close()
@@ -182,10 +223,14 @@ async def _run_pipeline_async(jd_path: str, top_n: int, min_score: int):
     with open(jd_path) as f:
         jd_data = json.load(f)
     
-    workflow_state["job_title"] = jd_data.get("job_title", "Unknown")
-    workflow_state["job_id"] = jd_data.get("job_id", "JD-001")
+    job_title = jd_data.get("job_title", "Unknown")
+    job_id = jd_data.get("job_id", "JD-001")
     
-    log(f"Starting pipeline for: {workflow_state['job_title']}")
+    with state_lock:
+        workflow_state["job_title"] = job_title
+        workflow_state["job_id"] = job_id
+    
+    log(f"Starting pipeline for: {job_title}")
     
     # Initialize orchestrator
     if not orchestrator:
@@ -202,18 +247,21 @@ async def _run_pipeline_async(jd_path: str, top_n: int, min_score: int):
         interactive=False  # Dashboard handles HITL
     )
     
-    workflow_state["status"] = "awaiting_approval"
-    workflow_state["current_step"] = 4
+    with state_lock:
+        workflow_state["status"] = "awaiting_approval"
+        workflow_state["current_step"] = 4
     
     # Load results
     shortlist = load_output_file("shortlist_pending.json")
     if shortlist:
-        workflow_state["shortlist"] = shortlist
+        with state_lock:
+            workflow_state["shortlist"] = shortlist
         log(f"Shortlist ready: {shortlist.get('shortlisted_count', 0)} candidates")
     
     bias_report = load_output_file("bias_report.json")
     if bias_report:
-        workflow_state["bias_report"] = bias_report
+        with state_lock:
+            workflow_state["bias_report"] = bias_report
     
     log("Pipeline paused - awaiting human approval of shortlist")
 
@@ -351,9 +399,10 @@ def approve_shortlist():
     
     save_output_file("shortlist_approved.json", finalized_data)
     
-    workflow_state["shortlist"] = finalized_data
-    workflow_state["current_step"] = 5
-    workflow_state["status"] = "generating_emails"
+    with state_lock:
+        workflow_state["shortlist"] = finalized_data
+        workflow_state["current_step"] = 5
+        workflow_state["status"] = "generating_emails"
     
     log(f"Shortlist approved by {approved_by} - {len(approved_candidates)} candidates")
     
@@ -384,7 +433,8 @@ async def _generate_emails_async(finalized_data: dict):
     global workflow_state
     
     # Load all scored candidates for rejection emails
-    scored = workflow_state.get("scored_candidates", [])
+    with state_lock:
+        scored = list(workflow_state.get("scored_candidates", []))
     if not scored:
         scored_file = load_output_file("scored_candidates.json")
         scored = scored_file.get("ranked_candidates", [])
@@ -397,9 +447,10 @@ async def _generate_emails_async(finalized_data: dict):
     
     save_email_drafts.invoke({"emails_json": json.dumps(emails_data)})
     
-    workflow_state["emails"] = emails_data
-    workflow_state["current_step"] = 6
-    workflow_state["status"] = "completed"
+    with state_lock:
+        workflow_state["emails"] = emails_data
+        workflow_state["current_step"] = 6
+        workflow_state["status"] = "completed"
     
     log(f"Generated {emails_data.get('invitation_emails_count', 0)} invitation emails")
     log(f"Generated {emails_data.get('rejection_emails_count', 0)} rejection emails")
@@ -415,8 +466,9 @@ def reject_shortlist():
     reason = data.get("reason", "Not specified")
     rejected_by = data.get("rejected_by", "HR Manager")
     
-    workflow_state["status"] = "rejected"
-    workflow_state["current_step"] = 0
+    with state_lock:
+        workflow_state["status"] = "rejected"
+        workflow_state["current_step"] = 0
     
     log(f"Shortlist rejected by {rejected_by}. Reason: {reason}", "warning")
     
@@ -499,17 +551,18 @@ def get_bias_report():
 def reset_workflow():
     """Reset the workflow state."""
     global workflow_state
-    workflow_state.update({
-        "status": "idle",
-        "current_step": 0,
-        "logs": [],
-        "error": None,
-        "parsed_resumes": [],
-        "scored_candidates": [],
-        "shortlist": {},
-        "emails": {},
-        "bias_report": {}
-    })
+    with state_lock:
+        workflow_state.update({
+            "status": "idle",
+            "current_step": 0,
+            "logs": [],
+            "error": None,
+            "parsed_resumes": [],
+            "scored_candidates": [],
+            "shortlist": {},
+            "emails": {},
+            "bias_report": {}
+        })
     log("Workflow reset")
     return jsonify({"status": "reset"})
 
@@ -556,7 +609,8 @@ def send_approved_emails():
     thread = Thread(target=send_emails, daemon=True)
     thread.start()
     
-    workflow_state["status"] = "sending_emails"
+    with state_lock:
+        workflow_state["status"] = "sending_emails"
     log("Sending approved emails to candidates...")
     
     return jsonify({
@@ -579,14 +633,16 @@ async def _send_emails_async(emails_data: dict):
         sent_count = result_data.get("successfully_sent", 0)
         failed_count = result_data.get("failed", 0)
         
-        workflow_state["status"] = "emails_sent"
-        workflow_state["current_step"] = 7
+        with state_lock:
+            workflow_state["status"] = "emails_sent"
+            workflow_state["current_step"] = 7
         
         log(f"✅ Sent {sent_count} emails successfully")
         if failed_count > 0:
             log(f"⚠️ {failed_count} emails failed to send", "warning")
     else:
-        workflow_state["status"] = "email_send_failed"
+        with state_lock:
+            workflow_state["status"] = "email_send_failed"
         log(f"❌ Email sending failed: {result_data.get('error', 'Unknown error')}", "error")
 
 

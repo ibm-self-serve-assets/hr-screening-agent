@@ -303,7 +303,7 @@ def _extract_text_fallback(file_path: Path) -> str:
     elif file_path.suffix.lower() in ['.docx', '.doc']:
         try:
             import docx
-            doc = docx.Document(file_path)
+            doc = docx.Document(str(file_path))
             return "\n".join([para.text for para in doc.paragraphs])
         except ImportError:
             pass
